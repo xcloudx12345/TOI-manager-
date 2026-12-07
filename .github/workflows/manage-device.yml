@@ -1,0 +1,65 @@
+name: Manage device access
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Chặn hoặc mở lại quyền sử dụng của thiết bị'
+        type: choice
+        required: true
+        default: blacklist
+        options:
+          - blacklist
+          - unblock
+      device_id:
+        description: 'ID thiết bị gồm 64 ký tự hex trong ứng dụng'
+        type: string
+        required: true
+      reason:
+        description: 'Lý do chặn, có thể để trống'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signed-license-policy
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    if: github.actor == github.repository_owner && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the default licensing branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: true
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20'
+
+      - name: Update and sign device access
+        env:
+          LICENSE_SIGNING_KEY_PEM: ${{ secrets.LICENSE_SIGNING_KEY_PEM }}
+          LICENSE_MANAGE_ACTION: ${{ inputs.action }}
+          LICENSE_DEVICE_ID: ${{ inputs.device_id }}
+          LICENSE_BLOCK_REASON: ${{ inputs.reason }}
+        run: node license-admin.mjs ci-manage --source blacklist.source.json --out licenses.signed.json
+
+      - name: Commit the registry and signed policy
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- blacklist.source.json licenses.signed.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m 'Update device access policy'
+          git push

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "appId": "com.guigugame.guigubahuangoverseas",
+  "build": 29,
+  "mode": "blacklist",
+  "apkSignerSha256": "6ecc2f2dc7b678f57d0fd204da56ca363f30bf7217f132999e3ea00794141a11",
+  "sequence": 1796666573,
+  "policyLifetimeSeconds": 172800,
+  "checkIntervalSeconds": 300,
+  "maxOfflineSeconds": 86400,
+  "blockedDevices": {}
+}

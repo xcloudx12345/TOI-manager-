@@ -1,0 +1,51 @@
+name: Renew signed device policy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - blacklist.source.json
+      - license-admin.mjs
+      - .github/workflows/renew-license-policy.yml
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-license-policy
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name != 'workflow_dispatch' || github.actor == github.repository_owner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out licensing repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: true
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '20'
+
+      - name: Generate signed policy
+        env:
+          LICENSE_SIGNING_KEY_PEM: ${{ secrets.LICENSE_SIGNING_KEY_PEM }}
+        run: node license-admin.mjs ci-renew --source blacklist.source.json --out licenses.signed.json
+
+      - name: Commit signed policy
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- licenses.signed.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m 'Renew signed device policy'
+          git push
