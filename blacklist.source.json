@@ -4,9 +4,15 @@
   "build": 29,
   "mode": "blacklist",
   "apkSignerSha256": "6ecc2f2dc7b678f57d0fd204da56ca363f30bf7217f132999e3ea00794141a11",
-  "sequence": 1796666573,
+  "sequence": 1796666977,
   "policyLifetimeSeconds": 172800,
   "checkIntervalSeconds": 300,
   "maxOfflineSeconds": 86400,
-  "blockedDevices": {}
+  "blockedDevices": {
+    "e0e0400dd5d7ae0aae9483bf63fe63d31fc15f6adc3677cac6c8c8f4eb9d2d7e": {
+      "blocked": true,
+      "updatedAt": 1796666977,
+      "reason": "v29 integration test; synthetic ID, no user device"
+    }
+  }
 }
