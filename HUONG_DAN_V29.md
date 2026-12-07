@@ -16,6 +16,9 @@ những ID muốn chặn; không phải duyệt từng máy mới.
 và bộ nhớ đệm GitHub có thể làm lệnh chặn đến chậm hơn. Khi bị chặn, ứng dụng
 hiển thị thông báo rồi kết thúc phiên chơi.
 
+Trong lần kiểm tra thực tế, bản mở khóa xuất hiện qua link công khai sau khoảng
+5 phút do cache. Thời gian nhận lệnh còn phụ thuộc vào chu kỳ kiểm tra của app.
+
 Máy mất mạng vẫn được dùng tối đa **24 giờ kể từ lần tải chính sách hợp lệ gần
 nhất**. Khởi động lại ứng dụng hoặc máy không bắt đầu lại 24 giờ. Khi hết thời
 gian đó, máy cần có mạng để kiểm tra lại. Chính sách ký có hiệu lực 48 giờ và
