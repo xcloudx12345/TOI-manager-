@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "updated": "2026-12-08T11:31:09Z",
-  "devices": [],
-  "signature": "MEUCIQCOiNL5hXTyRi9XCXn3VOowQ0xZ+sffr9JvMFuemlvUxAIgEbvJatKrMdmDz2Bl7w1WW/iE3an9eyLW9iCOwdP7GLs="
+  "updated": "2026-12-08T11:48:19Z",
+  "devices": [
+    "AA4F919E158C"
+  ],
+  "signature": "MEUCICqdd3VLrLSw60mn8uaL9pioTX5LXkEROgO3gGkbAbDtAiEA5A76MaUW70SHbOjOW6cCtFH3xyTQ96hJ2uFMIeeH038="
 }
