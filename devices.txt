@@ -1,0 +1,5 @@
+# Danh sach thiet bi bi khoa (denylist) - moi dong mot ma thiet bi (12 ky tu hex).
+# Ma thiet bi do ung dung tu bao ve kenh Discord; cung xem trong
+# files/modbridge/device-id.txt tren may nguoi dung.
+# Sua file nay roi commit/push: workflow se tu ky lai denylist.json.
+# Dong trong va dong bat dau bang # duoc bo qua.
