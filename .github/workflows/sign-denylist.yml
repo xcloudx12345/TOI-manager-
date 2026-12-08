@@ -1,0 +1,41 @@
+name: Sign denylist
+
+on:
+  push:
+    branches: [main]
+    paths: [devices.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-denylist
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign denylist.json
+        env:
+          DENYLIST_PRIVATE_KEY: ${{ secrets.DENYLIST_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$DENYLIST_PRIVATE_KEY" > "$RUNNER_TEMP/denylist-key.pem"
+          python3 .github/scripts/sign_denylist.py "$RUNNER_TEMP/denylist-key.pem" devices.txt denylist.json
+          rm -f "$RUNNER_TEMP/denylist-key.pem"
+
+      - name: Commit signed denylist
+        run: |
+          if git diff --quiet -- denylist.json; then
+            echo "denylist.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add denylist.json
+          git commit -m "Cap nhat denylist (tu dong ky)"
+          git push
