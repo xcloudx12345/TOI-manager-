@@ -3,7 +3,12 @@ name: Sign denylist
 on:
   push:
     branches: [main]
-    paths: [devices.txt]
+    paths:
+      - devices.txt
+      - .github/scripts/sign_denylist.py
+      - .github/workflows/sign-denylist.yml
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,17 +21,20 @@ concurrency:
 jobs:
   sign:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Sign denylist.json
         env:
           DENYLIST_PRIVATE_KEY: ${{ secrets.DENYLIST_PRIVATE_KEY }}
         run: |
+          set -eu
           umask 077
-          printf '%s' "$DENYLIST_PRIVATE_KEY" > "$RUNNER_TEMP/denylist-key.pem"
-          python3 .github/scripts/sign_denylist.py "$RUNNER_TEMP/denylist-key.pem" devices.txt denylist.json
-          rm -f "$RUNNER_TEMP/denylist-key.pem"
+          key_file="$(mktemp "$RUNNER_TEMP/denylist-key.XXXXXX")"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$DENYLIST_PRIVATE_KEY" > "$key_file"
+          python3 .github/scripts/sign_denylist.py "$key_file" devices.txt denylist.json
 
       - name: Commit signed denylist
         run: |
@@ -37,5 +45,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add denylist.json
-          git commit -m "Cap nhat denylist (tu dong ky)"
+          git commit -m "Refresh signed denylist"
           git push
