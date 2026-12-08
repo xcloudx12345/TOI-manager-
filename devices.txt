@@ -3,4 +3,3 @@
 # files/modbridge/device-id.txt tren may nguoi dung.
 # Sua file nay roi commit/push: workflow se tu ky lai denylist.json.
 # Dong trong va dong bat dau bang # duoc bo qua.
-AA4F919E158C
